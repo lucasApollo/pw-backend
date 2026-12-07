@@ -4,12 +4,8 @@ app = Flask(__name__)
 
 @app.route("/")
 def inicio():
-    return render_template(
-        "index.html",
-        titulo="Meu site com CSS",
-        mensagem="Estilização carregada diretamente na pasta static",
-        autor="Lucas Apollo da Silveira"
-    )
+    return render_template("index.html")
+
 
 if __name__ == "__main__":
     app.run(debug=True)
