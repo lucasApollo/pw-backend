@@ -6,7 +6,7 @@ app = Flask(__name__)
 def inicio():
     return redirect(url_for("cadastro"))
 
-@app.route("/cadastro", method=["GET", "POST"])
+@app.route("/cadastro", methods=["GET", "POST"])
 def cadastro():
     if request.method == "POST":
         nome = request.form["nome"]
