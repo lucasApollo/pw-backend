@@ -49,4 +49,86 @@ def pesquisar(termo):
     con.close()
     return games
 
-criar_tabela()
+def buscar_por_id(id):
+    with conectar() as con:
+        return con.execute(
+            "SELECT * FROM games WHERE id = ?", (id,)
+        ).fetchone()
+   
+def atualizar(id, nome, genero, plataforma, nota):
+    with conectar() as con:
+        con.execute(
+            """UPDATE games
+            SET nome = ?, genero = ?, plataforma = ?, nota = ?
+            WHERE id = ?""",
+            (nome, genero, plataforma, nota, id),
+        )
+
+def excluir(id):
+    with conectar() as con:
+        con.execute("DELETE FROM games WHERE id = ?", (id))
+
+def filtrar(termo="", genero="", plataforma="", ordem="nota_desc"):
+    consulta = """
+        SELECT * FROM games
+        WHERE nome LIKE ?
+          AND (? = '' OR genero = ?)
+          AND (? = '' OR plataforma = ?)
+    """
+
+    parametros = [
+        f"%{termo}%",
+        genero, genero,
+        plataforma, plataforma,
+    ]
+
+    ordenacoes = {
+        "nota_desc": "nota DESC, nome, ASC",
+        "nota_desc": "nota ASC, nome ASC",
+        "nome_asc": "nome COLLATE NOCASE ASC",
+        "nome_esc": "nome COLLATE NOCASE DESC",
+        }
+    order_by = ordenacoes.get(ordem, ordenacoes["nota_desc"])
+
+    with conectar() as con:
+        return con.execute(
+            consulta + f"ORDER BY {order_by}", parametros
+        ).fetchall
+   
+
+def listar_generos():
+    with conectar() as con:
+        rows = con.execute(
+            "SELECT DISTINCT genero FROM games ORDER BY genero"
+        ).fetchall()
+        return [row["genero"] for row in rows]
+   
+def listar_plataformas():
+    with conectar() as con:
+        rows = con.execute(
+            "SELECT DISTINTIC plataforma FROM games ORDER BY plataforma"
+        ).fetchall()
+        return [row["plataforma"] for row in rows]
+   
+def indserir_dados_exemplo():
+    with conectar() as con:
+        quantidade = con.execute("SELECT COUNT(*) FROM games").fetchone()[0]
+        if quantidade == 0:
+            exemplos = [
+                ("The Witcher 3", "RPG / Mundo Aberto", "PC", 9.8),
+                ("God of war Ragnarök", "Ação / Aventura", "PlayStation", 9.5),
+                ("Minecraft", "Sandbox / Sobrevivência", "Multiplataforma", 9.2)
+                ("Forza Horizon 5", "Esportes / Corrida", "Xbox", 8.9)
+                ("Valorant", "FPS / Tiro", "PC", 8.5),
+                ("Stardew Valley", "Simulação", "PC", 9.0),
+            ]
+            con.executemany(
+                """INSERT INTO games (nome, genero, plataforma, nota)
+                VALUES (?, ?, ?, ?)""",
+                exemplos,
+            )
+               
+if __name__ == "__main__":
+    criar_tabela()
+    indserir_dados_exemplo()
+    print(f"Banco preparado em: {BANCO}")
